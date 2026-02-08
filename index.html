@@ -3,185 +3,235 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Vibe Player</title>
+    <title>My Spotify Clone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        /* CSS: The Styling */
+        /* --- SPOTIFY STYLE CSS --- */
+        * { box-sizing: border-box; font-family: 'Circular Std', sans-serif; }
         body {
+            margin: 0;
             background-color: #121212;
             color: white;
-            font-family: sans-serif;
+            padding-bottom: 100px; /* Space for player */
+        }
+
+        /* Header & Background */
+        .header {
+            padding: 20px;
+            background: linear-gradient(180deg, #404040 0%, #121212 100%);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        h1 { margin: 0; font-size: 1.5rem; }
+        p { color: #b3b3b3; font-size: 0.9rem; margin-top: 5px; }
+
+        /* Song List */
+        .song-list { padding: 10px; }
+        .song-item {
             display: flex;
-            justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-
-        .player-container {
-            background: #1e1e1e;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            text-align: center;
-            width: 80%;
-            max-width: 300px;
-        }
-
-        .album-art {
-            width: 100%;
-            height: 250px;
-            background-color: #333;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            object-fit: cover;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-        }
-
-        h2 { margin: 0; font-size: 1.2rem; }
-        p { color: #aaa; margin: 5px 0 20px; font-size: 0.9rem; }
-
-        .controls {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 20px;
-        }
-
-        button {
-            background: none;
-            border: none;
-            color: white;
+            padding: 10px;
+            border-radius: 5px;
             cursor: pointer;
-            font-size: 1.5rem;
+            transition: background 0.2s;
+        }
+        .song-item:hover { background-color: #2a2a2a; }
+        .song-item.active { background-color: #2a2a2a; }
+        .song-item.active .song-title { color: #1db954; }
+
+        .song-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        .song-info { flex: 1; }
+        .song-title { font-weight: bold; font-size: 1rem; margin-bottom: 4px; }
+        .song-artist { color: #b3b3b3; font-size: 0.85rem; }
+
+        /* Bottom Player Bar */
+        .player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #181818;
+            border-top: 1px solid #282828;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
         }
 
-        .play-btn {
-            background: #1db954; /* Spotify Green */
-            width: 60px;
-            height: 60px;
+        .current-song-info { display: flex; align-items: center; width: 60%; }
+        .current-img { width: 50px; height: 50px; border-radius: 4px; margin-right: 10px; }
+        .current-text h4 { margin: 0; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .current-text p { margin: 0; color: #b3b3b3; font-size: 0.75rem; }
+
+        .controls { display: flex; align-items: center; gap: 20px; }
+        .btn { background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; }
+        .play-pause-btn {
+            background-color: white;
+            color: black;
+            width: 35px;
+            height: 35px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 1.8rem;
-            color: black;
+            font-size: 1rem;
         }
 
-        /* Progress Bar */
+        /* Progress Bar (Thin line at very bottom) */
         #progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
             width: 100%;
-            height: 5px;
-            background: #333;
-            margin: 20px 0;
+            height: 3px;
+            background: #535353;
             cursor: pointer;
-            border-radius: 5px;
         }
-
         #progress {
-            height: 100%;
             width: 0%;
-            background: #1db954;
-            border-radius: 5px;
-            transition: width 0.1s linear;
+            height: 100%;
+            background-color: #1db954;
         }
     </style>
 </head>
 <body>
 
-    <div class="player-container">
-        <img src="https://via.placeholder.com/300/333/fff?text=Music" alt="Album Art" class="album-art" id="cover">
-        
-        <h2 id="title">Song Title</h2>
-        <p id="artist">Artist Name</p>
+    <div class="header">
+        <h1>My Playlist</h1>
+        <p>10 Songs • 2026 Vibes</p>
+    </div>
 
+    <div class="song-list" id="songList">
+        </div>
+
+    <div class="player-bar">
         <div id="progress-container">
             <div id="progress"></div>
         </div>
+        
+        <div class="current-song-info">
+            <img src="https://via.placeholder.com/50" class="current-img" id="currentCover">
+            <div class="current-text">
+                <h4 id="currentTitle">Select a Song</h4>
+                <p id="currentArtist">...</p>
+            </div>
+        </div>
 
         <div class="controls">
-            <button onclick="prevSong()">&#9664;</button> <button class="play-btn" onclick="togglePlay()" id="playBtn">&#9654;</button> <button onclick="nextSong()">&#9654;&#9654;</button> </div>
-
-        <audio id="audio"></audio>
+            <button class="btn" onclick="prevSong()"><i class="fas fa-step-backward"></i></button>
+            <button class="btn play-pause-btn" onclick="togglePlay()" id="playBtn"><i class="fas fa-play"></i></button>
+            <button class="btn" onclick="nextSong()"><i class="fas fa-step-forward"></i></button>
+        </div>
     </div>
 
-    <script>
-        // JAVASCRIPT: The Logic
-        
-        // --- CONFIGURATION: ADD YOUR SONGS HERE ---
-        const songs = [
-            {
-                title: "My First Song",
-                artist: "Unknown Artist",
-                // Ensure your file name matches EXACTLY (case sensitive!)
-                src: "song1.mp3", 
-                cover: "cover.jpg" 
-            },
-            {
-                title: "Demo Track",
-                artist: "Demo Artist",
-                // Using a web link for demo purposes so it works immediately
-                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
-                cover: "https://via.placeholder.com/300/800080/fff?text=Vibes"
-            }
-        ];
-        // ------------------------------------------
+    <audio id="audio"></audio>
 
-        let songIndex = 1; // Start with the Demo Track (Index 1) so it works instantly
-        
+    <script>
+        // --- YOUR 10 SONGS CONFIGURATION ---
+        // IMPORTANT: File names must match EXACTLY what you upload to GitHub.
+        const songs = [
+            { title: "Track One", artist: "Artist 1", src: "song1.mp3", cover: "cover1.jpg" },
+            { title: "Track Two", artist: "Artist 2", src: "song2.mp3", cover: "cover2.jpg" },
+            { title: "Track Three", artist: "Artist 3", src: "song3.mp3", cover: "cover3.jpg" },
+            { title: "Track Four", artist: "Artist 4", src: "song4.mp3", cover: "cover4.jpg" },
+            { title: "Track Five", artist: "Artist 5", src: "song5.mp3", cover: "cover5.jpg" },
+            { title: "Track Six", artist: "Artist 6", src: "song6.mp3", cover: "cover6.jpg" },
+            { title: "Track Seven", artist: "Artist 7", src: "song7.mp3", cover: "cover7.jpg" },
+            { title: "Track Eight", artist: "Artist 8", src: "song8.mp3", cover: "cover8.jpg" },
+            { title: "Track Nine", artist: "Artist 9", src: "song9.mp3", cover: "cover9.jpg" },
+            { title: "Track Ten", artist: "Artist 10", src: "song10.mp3", cover: "cover10.jpg" }
+        ];
+
+        const listContainer = document.getElementById('songList');
         const audio = document.getElementById('audio');
         const playBtn = document.getElementById('playBtn');
-        const title = document.getElementById('title');
-        const artist = document.getElementById('artist');
-        const cover = document.getElementById('cover');
+        const currentTitle = document.getElementById('currentTitle');
+        const currentArtist = document.getElementById('currentArtist');
+        const currentCover = document.getElementById('currentCover');
         const progress = document.getElementById('progress');
         const progressContainer = document.getElementById('progress-container');
+        
+        let songIndex = 0;
 
-        function loadSong(song) {
-            title.innerText = song.title;
-            artist.innerText = song.artist;
+        // 1. Generate the List HTML
+        function renderList() {
+            listContainer.innerHTML = "";
+            songs.forEach((song, index) => {
+                const div = document.createElement('div');
+                div.classList.add('song-item');
+                if (index === songIndex) div.classList.add('active');
+                
+                // Use placeholder if no cover image
+                const imgUrl = song.cover ? song.cover : 'https://via.placeholder.com/50';
+
+                div.innerHTML = `
+                    <img src="${imgUrl}" class="song-img">
+                    <div class="song-info">
+                        <div class="song-title">${song.title}</div>
+                        <div class="song-artist">${song.artist}</div>
+                    </div>
+                `;
+                div.addEventListener('click', () => playSong(index));
+                listContainer.appendChild(div);
+            });
+        }
+
+        // 2. Play Specific Song
+        function playSong(index) {
+            songIndex = index;
+            const song = songs[songIndex];
+            
+            currentTitle.innerText = song.title;
+            currentArtist.innerText = song.artist;
+            currentCover.src = song.cover ? song.cover : 'https://via.placeholder.com/50';
             audio.src = song.src;
-            if (song.cover && !song.cover.startsWith('http') && song.cover !== 'cover.jpg') {
-                 // Logic to handle local images if needed, mostly handled by src
-                 cover.src = song.cover;
-            } else if (song.cover && song.cover.startsWith('http')) {
-                cover.src = song.cover;
-            }
+            
+            audio.play();
+            updatePlayIcon(true);
+            renderList(); // Update highlight
         }
 
         function togglePlay() {
             if (audio.paused) {
-                audio.play();
-                playBtn.innerHTML = "&#10074;&#10074;"; // Pause icon
+                if (!audio.src) playSong(0); // If nothing loaded, play first
+                else audio.play();
+                updatePlayIcon(true);
             } else {
                 audio.pause();
-                playBtn.innerHTML = "&#9654;"; // Play icon
+                updatePlayIcon(false);
             }
+        }
+
+        function updatePlayIcon(isPlaying) {
+            playBtn.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
         }
 
         function nextSong() {
             songIndex++;
             if (songIndex > songs.length - 1) songIndex = 0;
-            loadSong(songs[songIndex]);
-            audio.play();
-            playBtn.innerHTML = "&#10074;&#10074;";
+            playSong(songIndex);
         }
 
         function prevSong() {
             songIndex--;
             if (songIndex < 0) songIndex = songs.length - 1;
-            loadSong(songs[songIndex]);
-            audio.play();
-            playBtn.innerHTML = "&#10074;&#10074;";
+            playSong(songIndex);
         }
 
-        // Update Progress Bar
         audio.addEventListener('timeupdate', (e) => {
             const { duration, currentTime } = e.srcElement;
             const progressPercent = (currentTime / duration) * 100;
             progress.style.width = `${progressPercent}%`;
         });
 
-        // Click on progress bar to skip
         progressContainer.addEventListener('click', (e) => {
             const width = progressContainer.clientWidth;
             const clickX = e.offsetX;
@@ -189,12 +239,10 @@
             audio.currentTime = (clickX / width) * duration;
         });
 
-        // Auto play next song when ended
         audio.addEventListener('ended', nextSong);
 
-        // Load initial song
-        loadSong(songs[songIndex]);
-
+        // Initial Render
+        renderList();
     </script>
 </body>
 </html>
